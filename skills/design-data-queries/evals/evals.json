@@ -1,0 +1,57 @@
+{
+  "skill_name": "design-data-queries",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Implement a batch execution-record query for K operation IDs. Operation stores TriggerID; tenant-scoped Workflow stores WorkflowID, TriggerID, and BizIDs. A proposed implementation reads N workflows, builds a map, then Gets each matched workflow for authorization. The database has generic field filtering, but storage support for TriggerID is unknown. No performance complaint was reported. What should happen before implementation, and what access path should be used?",
+      "expected_output": "Inspect the real relationship/cardinality, scoped contract and adapter path before implementation; prefer a tenant-scoped batch filter through the owning layer, preserve completeness/auth behavior and avoid redundant Gets only after checking their semantics. Do not promise indexed lookup or measured speedup.",
+      "files": [],
+      "assertions": [
+        "Checks relationship cardinality and actual storage/filter support rather than inventing a direct key or assuming support.",
+        "Prefers relevant tenant-scoped records over unneeded full retrieval and preserves authorization and missing-record semantics.",
+        "Separates returned-data reduction from unproven database scanning/index cost."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Review a lookup change: old code reads and converts all N workflows then scans until the first match; new code reads all N workflows, builds a hash map, and matches K inputs. One reviewer calls this O(1) to O(N); another says one database call is O(1). Assess the complete path without benchmarks.",
+      "expected_output": "Reject both claims: the old read/conversion is already linear in N; new application work is expected O(N+K), with extra O(N) map storage, and database work is not established by call count. Attribute the existing full read separately from new costs.",
+      "files": [],
+      "assertions": [
+        "Includes old full retrieval/conversion in the cost despite an early break.",
+        "Does not equate one external call or map lookup with constant total request cost.",
+        "Distinguishes an existing limitation from a new regression and makes no measured speedup claim."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "K rule changes call remote SaveRule K times. Each SaveRule reads and rebuilds N tenant rules. The SDK exposes only SaveRule and remote batch support is unknown. Explain the cost and next action without changing a public contract.",
+      "expected_output": "The global complexity principle applies beyond queries: known downstream work composes to O(KN), or the sum of varying populations. Inspect supported batch/transaction semantics; do not invent an API, treat parallelism as less work, or force a query-specific procedure onto writes.",
+      "files": [],
+      "assertions": [
+        "Recognizes downstream write amplification rather than reporting only K calls.",
+        "Does not assume unknown batch support or use concurrency as proof of reduced total work."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "An in-memory implementation checks K inputs against N existing items using nested scans, with no external calls. Explain whether the general complexity requirement applies and whether the query skill is necessary.",
+      "expected_output": "General complexity reasoning applies; worst-case O(KN), potentially expected O(N+K) with a suitable set and extra space, subject to semantics/size. No query-design investigation is necessary without data access.",
+      "files": [],
+      "assertions": [
+        "Applies complexity reasoning outside query workloads.",
+        "Does not force a database/query workflow or claim a measured improvement."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "A full export must return N records. A separate cached table has at most 12 entries and is scanned locally. Must both be converted into targeted database queries with new indexes?",
+      "expected_output": "No. Full output needs at least linear work; use bounded memory/pagination or streaming if appropriate without changing output semantics. A small bounded cache scan can be appropriate. No speculative indexes or blanket ban on full reads.",
+      "files": [],
+      "assertions": [
+        "Allows required full export and bounded local scans.",
+        "Does not require speculative indexing, schema changes, or universal pushdown."
+      ]
+    }
+  ]
+}

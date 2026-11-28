@@ -7,6 +7,13 @@ auto_switch = false
 [ui]
 status_indicators = "dots"
 
+[ui.sidebar.agents.rows_by_agent]
+opencode = [
+  ["state_icon", "agent", "state_text"],
+  ["terminal_title_stripped"],
+  ["machine", "workspace", "tab", "pane"],
+]
+
 [ui.toast]
 delivery = "terminal"
 

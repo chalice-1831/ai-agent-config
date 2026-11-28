@@ -94,7 +94,9 @@ TARGET_DIR=/path/to/mise-config ./mise.sh link
 ./herdr.sh diff
 ```
 
-`herdr.toml` 使用 Vesper 主题、终端通知、关闭声音，并配置 reviewr 切换快捷键，其余选项沿用 Herdr 默认值。
+`herdr.toml` 使用 Vesper 主题、终端通知、关闭声音，并配置 reviewr 切换快捷键。
+展开侧边栏时，OpenCode 条目分三行显示 Agent 与状态文字、去前缀的终端标题，以及机器、工作区、标签页和窗格位置；
+终端标题是否包含会话标题取决于 OpenCode 的上报。其他 Agent 和其余选项沿用 Herdr 默认值。
 脚本只链接 `config.toml`，不替换整个目录，也不管理日志和会话状态。
 可用 `TARGET_DIR=/path/to/herdr-config ./herdr.sh link` 更改链接目标目录；
 如果 Herdr 使用了 `XDG_CONFIG_HOME` 或 `HERDR_CONFIG_PATH`，需将目标目录设为对应配置文件的父目录
